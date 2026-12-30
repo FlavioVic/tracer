@@ -5,6 +5,9 @@ Painel de links inteligente com analytics. Você cadastra um link, recebe um slu
 🔗 **Dashboard ao vivo:** https://tracer-frontend-9v53.onrender.com
 🔗 **API ao vivo:** https://tracer-api-2ywo.onrender.com/health (plano free do Render — o primeiro acesso após um tempo ocioso pode demorar alguns segundos para acordar)
 
+<!-- Captura do painel: siga docs/screenshots/COMO-TIRAR.md e depois troque este comentário por:
+![Dashboard do Tracer](docs/screenshots/dashboard.png) -->
+
 Para o desenho geral do sistema, ver [ARCHITECTURE.md](./ARCHITECTURE.md). Para o porquê de cada decisão técnica, ver [DECISIONS.md](./DECISIONS.md). Para convenções de código e comandos do dia a dia, ver [CLAUDE.md](./CLAUDE.md).
 
 ## Stack
@@ -22,7 +25,8 @@ O núcleo funcional do produto está pronto e testado: um usuário se cadastra, 
 - [x] Redirecionamento público por slug + registro de clique
 - [x] Analytics de cliques (por dia, dispositivo, referrer, país — geolocalizado via GeoIP offline)
 - [x] Refresh token (access token de 15min + refresh token em cookie httpOnly, rotação e detecção de reuso)
-- [x] Testes automatizados (84 testes — unitários + integração)
+- [x] Testes automatizados (94 testes — unitários + integração)
+- [x] Limite de requisições no login, cadastro, refresh e redirecionamento ([decisão #31](./DECISIONS.md#31-limite-de-requisições-em-memória-por-ip-e-por-rota))
 - [x] CI (GitHub Actions — type-check, testes e build a cada push/PR)
 - [x] Deploy do backend (Render — [ao vivo](https://tracer-api-2ywo.onrender.com/health))
 - [x] Frontend (dashboard: auth, links, configurações, analytics com gráfico)

@@ -160,11 +160,11 @@ Cada decisão segue o formato Contexto → Decisão → Justificativa → Trade-
 
 **Contexto.** O `slug` de `Link` precisa ser curto (para caber num link compartilhável), único e não deve permitir que alguém adivinhe outros slugs existentes.
 
-**Decisão.** `generateSlug()` (`src/utils/slug.ts`) gera 7 caracteres a partir de `crypto.randomBytes` em base64url. O `linkService` gera um candidato, verifica unicidade via `linkRepository.findBySlug`, e tenta de novo em caso de colisão (até 5 tentativas antes de falhar com 500).
+**Decisão.** `generateSlug()` (`src/utils/slug.ts`) gera 7 caracteres a partir de `crypto.randomBytes` em base64url. O `linkService` gera um candidato, verifica unicidade via `linkRepository.findBySlug`, e tenta de novo em caso de colisão (até 5 tentativas antes de falhar com 503).
 
 **Justificativa.** Não sequencial — diferente de um contador incremental, não permite estimar quantos links existem nem "adivinhar" slugs vizinhos. `crypto.randomBytes` é criptograficamente aleatório, ao contrário de `Math.random()`. Checar unicidade antes de criar evita depender de capturar o erro de constraint única do Postgres.
 
-**Trade-offs.** Uma pequena janela teórica de race condition entre o `findBySlug` e o `create` (dois requests simultâneos gerando o mesmo slug) — mitigada pela baixíssima probabilidade de colisão em 7 caracteres de um alfabeto de 64 símbolos, mas não eliminada; se isso importar no futuro, a constraint `@unique` do Postgres ainda barra o segundo insert (o request falharia com erro 500 em vez de um retry limpo).
+**Trade-offs.** Ainda existe uma janela entre o `findBySlug` e o `create` (dois requests simultâneos sorteando o mesmo slug). Ela é fechada pela constraint `@unique` do Postgres: o segundo insert falha com `P2002`, o service reconhece esse erro e tenta outro slug em vez de devolver 500. Qualquer outro erro do banco continua subindo normalmente.
 
 ## 17. Registro de clique assíncrono, depois do redirect
 
@@ -307,3 +307,13 @@ Cada decisão segue o formato Contexto → Decisão → Justificativa → Trade-
 **Justificativa.** Zero conta nova pra criar/autorizar — a mesma conta e o mesmo Blueprint que já hospedam `tracer-api`/`tracer-db` passam a hospedar o frontend também, um único painel pra tudo. Site estático no Render não tem custo/hibernação do plano free do Web Service (só o backend hiberna por inatividade). Mantém a infra 100% como código no mesmo arquivo, sem duplicar a fonte de verdade em duas plataformas diferentes.
 
 **Trade-offs.** Vercel/Netlify têm integração mais polida especificamente pra frameworks frontend (preview automático por PR, edge network mais robusta) — abriu mão disso pela simplicidade operacional de um único provedor. `FRONTEND_URL` do `tracer-api` (decisão #28) só pode ser preenchida depois que o `tracer-frontend` existir e tiver uma URL real — os primeiros deploys do backend depois da decisão #28 ficaram presos (o processo não sobe sem essa env var, o Render mantém a versão anterior no ar em vez de derrubar o serviço) até essa etapa manual ser concluída no painel.
+
+## 31. Limite de requisições em memória, por IP e por rota
+
+**Contexto.** Login, cadastro e refresh eram abertos a tentativas sem limite (força bruta de senha), e o redirecionamento público aceitava qualquer volume do mesmo IP, o que permitia inflar os cliques de um link.
+
+**Decisão.** Um middleware próprio (`src/middlewares/rate-limit.ts`) com janela fixa e contador em memória, uma instância por rota: login 10 a cada 15 min, cadastro 5 por hora, refresh 60 a cada 15 min e redirecionamento 120 por minuto, todos por IP. Os valores vêm de `RATE_LIMIT_*_MAX` com esses padrões. A resposta 429 traz `Retry-After` e os cabeçalhos `RateLimit-*`.
+
+**Justificativa.** São umas 60 linhas sem dependência nova, fáceis de testar com relógio injetável. A API roda numa instância só no Render, então um contador em memória basta, e o `trust proxy` (decisão #29) já garante que `req.ip` é o IP real do visitante.
+
+**Trade-offs.** O contador zera a cada deploy e não é compartilhado entre instâncias. Se a API escalar horizontalmente, o próximo passo é guardar o contador no Redis. Nos testes o limite fica desligado por padrão, para a suíte de integração não esbarrar nele; `tests/integration/rate-limit.test.ts` liga o limite e confere o 429.
