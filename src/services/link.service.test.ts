@@ -46,6 +46,30 @@ describe("linkService", () => {
       expect(linkRepository.create).toHaveBeenCalledTimes(1);
     });
 
+    it("tenta outro slug se o banco barrar um slug repetido (corrida entre dois requests)", async () => {
+      vi.mocked(linkRepository.findBySlug).mockResolvedValue(null);
+      vi.mocked(linkRepository.create)
+        .mockRejectedValueOnce(Object.assign(new Error("Unique constraint"), { code: "P2002", meta: { target: ["slug"] } }))
+        .mockResolvedValueOnce(fakeLink());
+
+      const link = await linkService.create("user-1", { urlOriginal: "https://example.com" });
+
+      expect(link.slug).toBe("abc1234");
+      expect(linkRepository.create).toHaveBeenCalledTimes(2);
+      const [first, second] = vi.mocked(linkRepository.create).mock.calls;
+      expect(first?.[0].slug).not.toBe(second?.[0].slug);
+    });
+
+    it("não engole erro do banco que não é de slug repetido", async () => {
+      vi.mocked(linkRepository.findBySlug).mockResolvedValue(null);
+      vi.mocked(linkRepository.create).mockRejectedValueOnce(new Error("conexão caiu"));
+
+      await expect(
+        linkService.create("user-1", { urlOriginal: "https://example.com" }),
+      ).rejects.toThrow("conexão caiu");
+      expect(linkRepository.create).toHaveBeenCalledTimes(1);
+    });
+
     it("desiste após 5 colisões seguidas", async () => {
       vi.mocked(linkRepository.findBySlug).mockResolvedValue(fakeLink());
 
