@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import { redirectController } from "./controllers/redirect.controller";
 import { errorHandler } from "./middlewares/error-handler";
+import { limitFromEnv, rateLimit } from "./middlewares/rate-limit";
 import { authRoutes } from "./routes/auth.routes";
 import { linkRoutes } from "./routes/link.routes";
 import { userRoutes } from "./routes/user.routes";
@@ -34,7 +35,13 @@ app.use("/api/users", userRoutes);
 
 // Redirecionamento público — precisa vir depois das rotas acima, senão
 // "/:slug" capturaria qualquer path de um segmento só antes delas.
-app.get("/:slug", redirectController.redirect);
+// 120 redirecionamentos por minuto por IP: folgado para gente de verdade,
+// mas impede um robô de inflar os cliques de um link.
+const redirectLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: limitFromEnv("RATE_LIMIT_REDIRECT_MAX", 120),
+});
+app.get("/:slug", redirectLimiter, redirectController.redirect);
 
 // Precisa ser o último app.use — é aqui que erros lançados/rejeitados
 // em qualquer rota acabam parando.
