@@ -16,7 +16,7 @@ export function BreakdownCard({ title, items }: BreakdownCardProps) {
         <div className="flex flex-col gap-2.5">
           {top.map((item) => (
             <div key={item.valor} className="flex items-center gap-3">
-              <span className="w-20 shrink-0 truncate text-xs text-text-secondary">
+              <span className="w-[104px] shrink-0 truncate text-xs text-text-secondary">
                 {item.valor}
               </span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100">

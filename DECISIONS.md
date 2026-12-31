@@ -317,3 +317,23 @@ Cada decisão segue o formato Contexto → Decisão → Justificativa → Trade-
 **Justificativa.** São umas 60 linhas sem dependência nova, fáceis de testar com relógio injetável. A API roda numa instância só no Render, então um contador em memória basta, e o `trust proxy` (decisão #29) já garante que `req.ip` é o IP real do visitante.
 
 **Trade-offs.** O contador zera a cada deploy e não é compartilhado entre instâncias. Se a API escalar horizontalmente, o próximo passo é guardar o contador no Redis. Nos testes o limite fica desligado por padrão, para a suíte de integração não esbarrar nele; `tests/integration/rate-limit.test.ts` liga o limite e confere o 429.
+
+## 32. Conta de demonstração por visitante, sem cadastro
+
+**Contexto.** Quem abre o painel pela primeira vez, como um recrutador, encontrava uma tela de login e, depois de se cadastrar, um painel vazio. O que o produto faz só aparecia para quem criasse links e esperasse cliques.
+
+**Decisão.** `POST /api/auth/demo` cria uma conta nova por visitante (`User.demo = true`), com quatro links e cliques de exemplo dos últimos dias, e já devolve a sessão. As contas de demonstração com mais de 24 horas são apagadas no começo da próxima chamada. O painel mostra uma faixa avisando que os dados são de exemplo.
+
+**Justificativa.** Uma conta única compartilhada seria mais simples, mas um visitante mexeria no que o outro está vendo, ou seria preciso bloquear a escrita e esconder metade do produto. Com uma conta por visitante, tudo funciona de verdade. Apagar na próxima chamada dispensa um agendador, que o plano gratuito do Render não oferece. O hash de senha gravado não é um bcrypt válido, então ninguém entra nessas contas pelo login.
+
+**Trade-offs.** Cada demonstração grava umas 300 linhas, por isso a rota aceita 10 por hora por IP (`RATE_LIMIT_DEMO_MAX`). Se ninguém abrir outra demonstração, as contas vencidas continuam no banco até a próxima. Os cliques são sorteados, então os números mudam de uma conta para outra.
+
+## 33. Postgres no Neon, em vez do Postgres gratuito do Render
+
+**Contexto.** O Postgres gratuito do Render vence 30 dias depois de criado. Como a API roda as migrations antes de subir, sem banco ela nem liga, e o painel fica no ar sem conseguir entrar.
+
+**Decisão.** O banco sai do `render.yaml` e vai para o plano gratuito do Neon. `DATABASE_URL` passa a ser preenchida à mão no painel do Render, com a conexão direta (sem `-pooler`).
+
+**Justificativa.** O plano gratuito do Neon não tem data para vencer, e continua sendo Postgres: nenhuma linha de código muda.
+
+**Trade-offs.** Mais um provedor para administrar, e a infraestrutura deixa de estar inteira no `render.yaml`. O Neon suspende o banco parado, o que soma um pouco à primeira visita depois de um tempo sem uso.

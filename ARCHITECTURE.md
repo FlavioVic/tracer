@@ -243,7 +243,7 @@ Web Service tracer-api           Static Site tracer-frontend
   │         deploy && node       Servido direto pela CDN do Render, sem hibernação
   │         dist/server.js
   ▼
-Postgres tracer-db (Render, plano free) — DATABASE_URL injetado automaticamente via Blueprint
+Postgres no Neon (plano free) — DATABASE_URL preenchida à mão no painel do Render
 ```
 
-`migrate deploy` roda a cada start do `tracer-api` — o schema de produção nunca fica dessincronizado do código que está subindo. `tracer-api` exige `FRONTEND_URL` (CORS restrito, decisão #28) apontando pra URL do `tracer-frontend` — só existe depois que o site estático é criado, então é a única env var com preenchimento manual no painel do Render (o resto vem do Blueprint). Passos manuais de setup (conectar GitHub, criar o Blueprint, preencher `FRONTEND_URL`) em [README.md](./README.md#deploy).
+`migrate deploy` roda a cada start do `tracer-api` — o schema de produção nunca fica dessincronizado do código que está subindo. `tracer-api` exige `FRONTEND_URL` (CORS restrito, decisão #28) apontando pra URL do `tracer-frontend` — só existe depois que o site estático é criado. Ela e a `DATABASE_URL` do Neon (decisão #33) são as únicas env vars com preenchimento manual no painel do Render (o resto vem do Blueprint). Passos manuais de setup (conectar GitHub, criar o Blueprint, preencher `DATABASE_URL` e `FRONTEND_URL`) em [README.md](./README.md#deploy).

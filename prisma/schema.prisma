@@ -12,6 +12,7 @@ model User {
   email      String   @unique
   senhaHash  String
   nome       String
+  demo       Boolean  @default(false)
   createdAt  DateTime @default(now())
 
   links         Link[]

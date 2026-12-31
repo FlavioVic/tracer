@@ -22,6 +22,13 @@ const registerLimiter = rateLimit({
   message: "Muitos cadastros a partir deste endereço. Tente de novo mais tarde.",
 });
 
+// Cada demonstração grava uma conta inteira no banco, então também tem teto.
+const demoLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: limitFromEnv("RATE_LIMIT_DEMO_MAX", 10),
+  message: "Muitas demonstrações a partir deste endereço. Tente de novo mais tarde.",
+});
+
 const refreshLimiter = rateLimit({
   windowMs: FIFTEEN_MINUTES,
   max: limitFromEnv("RATE_LIMIT_REFRESH_MAX", 60),
@@ -29,5 +36,6 @@ const refreshLimiter = rateLimit({
 
 authRoutes.post("/register", registerLimiter, validate(registerSchema), authController.register);
 authRoutes.post("/login", loginLimiter, validate(loginSchema), authController.login);
+authRoutes.post("/demo", demoLimiter, authController.demo);
 authRoutes.post("/refresh", refreshLimiter, authController.refresh);
 authRoutes.post("/logout", authController.logout);
