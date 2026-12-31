@@ -1,9 +1,3 @@
-databases:
-  - name: tracer-db
-    databaseName: tracer
-    user: tracer
-    plan: free
-
 services:
   - type: web
     name: tracer-api
@@ -15,9 +9,9 @@ services:
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: tracer-db
-          property: connectionString
+        # Postgres no Neon (decisão #33). O valor vai direto no painel do Render:
+        # use a conexão direta, sem "-pooler", porque o deploy roda migrations.
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: NODE_ENV

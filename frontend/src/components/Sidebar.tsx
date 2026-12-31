@@ -11,13 +11,13 @@ const navItems = [
 
 export function Sidebar() {
   return (
-    <aside className="flex w-[232px] shrink-0 flex-col border-r border-border bg-surface">
-      <div className="flex items-center gap-2 border-b border-border px-5 py-5 font-bold text-[15px]">
+    <aside className="flex shrink-0 flex-wrap items-center border-b border-border bg-surface md:w-[232px] md:flex-col md:flex-nowrap md:items-stretch md:border-r md:border-b-0">
+      <div className="flex flex-1 items-center gap-2 px-4 py-3 text-[15px] font-bold md:flex-none md:border-b md:border-border md:px-5 md:py-5">
         <LinkIcon className="h-[18px] w-[18px] text-accent" />
         <span>Tracer</span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-0.5 p-3">
+      <nav className="order-last flex w-full gap-1 px-3 pb-3 md:order-none md:w-auto md:flex-1 md:flex-col md:gap-0.5 md:p-3">
         {navItems.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -65,13 +65,15 @@ function UserRow() {
   if (!user) return null;
 
   return (
-    <div className="flex items-center gap-2.5 border-t border-border px-4 py-3.5">
+    <div className="flex min-w-0 items-center gap-2.5 px-4 py-3 md:border-t md:border-border md:py-3.5">
       <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
         {initials(user.nome)}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="hidden min-w-0 flex-1 md:block">
         <div className="truncate text-[13px] font-semibold">{user.nome}</div>
-        <div className="truncate text-[11.5px] text-text-secondary">{user.email}</div>
+        <div className="truncate text-[11.5px] text-text-secondary">
+          {user.demo ? "Demonstração" : user.email}
+        </div>
       </div>
       <button
         type="button"

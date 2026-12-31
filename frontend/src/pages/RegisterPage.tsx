@@ -28,6 +28,7 @@ export function RegisterPage() {
         email,
         senha,
       });
+      queryClient.clear();
       setToken(data.accessToken);
       queryClient.setQueryData(["me"], data.user);
       navigate("/");

@@ -78,11 +78,11 @@ export function LinksPage() {
         }
       />
 
-      <div className="flex flex-col gap-5 p-8">
+      <div className="flex flex-col gap-5 p-4 md:p-8">
         {showForm && (
           <form
             onSubmit={handleCreate}
-            className="flex items-end gap-3 rounded-xl border border-border bg-surface p-4"
+            className="flex flex-col gap-3 md:flex-row md:items-end rounded-xl border border-border bg-surface p-4"
           >
             <div className="flex-1">
               <Input
@@ -101,8 +101,10 @@ export function LinksPage() {
           </form>
         )}
 
-        <div className="flex gap-4">
-          <StatTile label="Total de cliques" value={totalCliques.toLocaleString("pt-BR")} />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <div className="col-span-2 flex md:col-span-1">
+            <StatTile label="Total de cliques" value={totalCliques.toLocaleString("pt-BR")} />
+          </div>
           <StatTile label="Links ativos" value={String(linksAtivos)} />
           <StatTile label="Total de links" value={String(links?.length ?? 0)} />
         </div>
@@ -123,13 +125,13 @@ export function LinksPage() {
                   <th className="border-b border-border px-4 py-3 text-left text-[11px] font-semibold tracking-wide text-text-secondary uppercase">
                     Link
                   </th>
-                  <th className="border-b border-border px-4 py-3 text-left text-[11px] font-semibold tracking-wide text-text-secondary uppercase">
+                  <th className="hidden border-b border-border px-4 py-3 text-left text-[11px] font-semibold tracking-wide text-text-secondary uppercase md:table-cell">
                     Status
                   </th>
                   <th className="border-b border-border px-4 py-3 text-right text-[11px] font-semibold tracking-wide text-text-secondary uppercase">
                     Cliques
                   </th>
-                  <th className="border-b border-border px-4 py-3 text-left text-[11px] font-semibold tracking-wide text-text-secondary uppercase">
+                  <th className="hidden border-b border-border px-4 py-3 text-left text-[11px] font-semibold tracking-wide text-text-secondary uppercase md:table-cell">
                     Criado em
                   </th>
                   <th className="border-b border-border px-4 py-3"></th>
@@ -147,11 +149,11 @@ export function LinksPage() {
                       >
                         /{link.slug}
                       </a>
-                      <span className="block max-w-[280px] truncate text-xs text-text-secondary">
+                      <span className="block max-w-[130px] truncate sm:max-w-[280px] text-xs text-text-secondary">
                         {link.urlOriginal}
                       </span>
                     </td>
-                    <td className="border-b border-border px-4 py-3">
+                    <td className="hidden border-b border-border px-4 py-3 md:table-cell">
                       {link.ativo ? (
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
                           <span className="h-1.5 w-1.5 rounded-full bg-success" />
@@ -167,10 +169,10 @@ export function LinksPage() {
                     <td className="border-b border-border px-4 py-3 text-right font-semibold tabular-nums">
                       {link.totalCliques.toLocaleString("pt-BR")}
                     </td>
-                    <td className="border-b border-border px-4 py-3 text-text-secondary tabular-nums">
+                    <td className="hidden border-b border-border px-4 py-3 text-text-secondary tabular-nums md:table-cell">
                       {formatDate(link.createdAt)}
                     </td>
-                    <td className="border-b border-border px-4 py-3 text-right whitespace-nowrap">
+                    <td className="border-b border-border px-1 py-3 text-right md:px-4 md:whitespace-nowrap">
                       <RouterLink
                         to={`/links/${link.id}`}
                         className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-zinc-100 hover:text-text"

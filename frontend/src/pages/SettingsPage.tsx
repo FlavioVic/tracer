@@ -14,13 +14,13 @@ export function SettingsPage() {
   return (
     <>
       <Header title="Configurações" subtitle="Dados da conta" />
-      <div className="flex flex-col gap-5 p-8">
+      <div className="flex flex-col gap-5 p-4 md:p-8">
         {isLoading || !user ? (
           <div className="text-sm text-text-secondary">Carregando...</div>
         ) : (
           <>
             <ProfileForm user={user} />
-            <PasswordForm />
+            {!user.demo && <PasswordForm />}
           </>
         )}
       </div>

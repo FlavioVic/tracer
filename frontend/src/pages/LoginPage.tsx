@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { setToken } from "../lib/auth";
 import type { AuthResponse } from "../types/api";
 import { Button } from "../components/Button";
+import { DemoButton } from "../components/DemoButton";
 import { Input } from "../components/Input";
 import { LinkIcon } from "../components/icons";
 
@@ -26,6 +27,7 @@ export function LoginPage() {
         email,
         senha,
       });
+      queryClient.clear();
       setToken(data.accessToken);
       queryClient.setQueryData(["me"], data.user);
       navigate("/");
@@ -75,6 +77,13 @@ export function LoginPage() {
             {loading ? "Entrando..." : "Entrar"}
           </Button>
         </form>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-text-secondary">
+          <span className="h-px flex-1 bg-border" />
+          ou
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <DemoButton />
 
         <p className="mt-5 text-center text-[13px] text-text-secondary">
           Não tem conta?{" "}

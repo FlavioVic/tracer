@@ -5,6 +5,7 @@ import type { LinkAnalytics } from "../types/api";
 import { StatTile } from "../components/StatTile";
 import { ClicksChart } from "../components/ClicksChart";
 import { BreakdownCard } from "../components/BreakdownCard";
+import { byCountry, byDevice, bySource } from "../lib/labels";
 import { ArrowLeftIcon } from "../components/icons";
 
 export function LinkAnalyticsPage() {
@@ -33,13 +34,13 @@ export function LinkAnalyticsPage() {
     );
   }
 
-  const dispositivoAtivo = data.porDispositivo.filter((d) => d.total > 0);
-  const referrerAtivo = data.porReferrer.filter((d) => d.total > 0);
-  const paisAtivo = data.porPais.filter((d) => d.total > 0);
+  const dispositivoAtivo = byDevice(data.porDispositivo);
+  const referrerAtivo = bySource(data.porReferrer);
+  const paisAtivo = byCountry(data.porPais);
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-border bg-surface px-8 py-[22px]">
+      <header className="flex items-center gap-3 border-b border-border bg-surface px-4 py-4 md:px-8 md:py-[22px]">
         <Link
           to="/"
           className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-zinc-100 hover:text-text"
@@ -52,16 +53,16 @@ export function LinkAnalyticsPage() {
         </div>
       </header>
 
-      <div className="flex flex-col gap-5 p-8">
+      <div className="flex flex-col gap-5 p-4 md:p-8">
         <div className="flex gap-4">
           <StatTile label="Total de cliques" value={data.totalCliques.toLocaleString("pt-BR")} />
         </div>
 
         <ClicksChart data={data.porDia} />
 
-        <div className="flex gap-4">
+        <div className="flex flex-col gap-4 md:flex-row">
           <BreakdownCard title="Dispositivo" items={dispositivoAtivo} />
-          <BreakdownCard title="Referrer" items={referrerAtivo} />
+          <BreakdownCard title="Origem" items={referrerAtivo} />
           <BreakdownCard title="País" items={paisAtivo} />
         </div>
       </div>
