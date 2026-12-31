@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { ConflictError, UnauthorizedError } from "../errors/app-error";
+import type { User } from "../generated/prisma/client";
 import { refreshTokenRepository } from "../repositories/refresh-token.repository";
 import { userRepository } from "../repositories/user.repository";
 import type { LoginDto, RegisterDto } from "../schemas/auth.schema";
@@ -21,6 +22,13 @@ async function issueRefreshToken(userId: string): Promise<string> {
 }
 
 export const authService = {
+  /** Abre a sessão de um usuário já autenticado (login, cadastro ou demonstração). */
+  async createSession(user: User) {
+    const accessToken = signAccessToken({ sub: user.id, email: user.email });
+    const refreshToken = await issueRefreshToken(user.id);
+    return { user: toPublicUser(user), accessToken, refreshToken };
+  },
+
   async register(dto: RegisterDto) {
     const existing = await userRepository.findByEmail(dto.email);
     if (existing) {
@@ -34,9 +42,7 @@ export const authService = {
       senhaHash,
     });
 
-    const accessToken = signAccessToken({ sub: user.id, email: user.email });
-    const refreshToken = await issueRefreshToken(user.id);
-    return { user: toPublicUser(user), accessToken, refreshToken };
+    return authService.createSession(user);
   },
 
   async login(dto: LoginDto) {
@@ -50,9 +56,7 @@ export const authService = {
       throw new UnauthorizedError();
     }
 
-    const accessToken = signAccessToken({ sub: user.id, email: user.email });
-    const refreshToken = await issueRefreshToken(user.id);
-    return { user: toPublicUser(user), accessToken, refreshToken };
+    return authService.createSession(user);
   },
 
   async refresh(rawToken: string | undefined) {

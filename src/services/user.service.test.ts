@@ -18,6 +18,7 @@ const baseUser = {
   email: "a@example.com",
   senhaHash: "hash",
   createdAt: new Date(),
+  demo: false,
 };
 
 describe("userService", () => {
@@ -37,7 +38,7 @@ describe("userService", () => {
 
       const result = await userService.getProfile("1");
 
-      expect(result).toEqual({ id: "1", nome: "A", email: "a@example.com" });
+      expect(result).toEqual({ id: "1", nome: "A", email: "a@example.com", demo: false });
     });
   });
 
@@ -62,7 +63,12 @@ describe("userService", () => {
       const result = await userService.updateProfile("1", { nome: "Novo nome" });
 
       expect(userRepository.updateNome).toHaveBeenCalledWith("1", "Novo nome");
-      expect(result).toEqual({ id: "1", nome: "Novo nome", email: "a@example.com" });
+      expect(result).toEqual({
+        id: "1",
+        nome: "Novo nome",
+        email: "a@example.com",
+        demo: false,
+      });
     });
   });
 

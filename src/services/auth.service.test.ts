@@ -36,6 +36,7 @@ describe("authService", () => {
         nome: "A",
         senhaHash: "hash",
         createdAt: new Date(),
+        demo: false,
       });
 
       await expect(
@@ -57,6 +58,7 @@ describe("authService", () => {
         email: data.email,
         senhaHash: data.senhaHash,
         createdAt: new Date(),
+        demo: false,
       }));
 
       const result = await authService.register({
@@ -69,6 +71,7 @@ describe("authService", () => {
         id: "1",
         nome: "A",
         email: "a@example.com",
+        demo: false,
       });
       expect(typeof result.accessToken).toBe("string");
 
@@ -97,6 +100,7 @@ describe("authService", () => {
         nome: "A",
         senhaHash,
         createdAt: new Date(),
+        demo: false,
       });
 
       await expect(
@@ -112,6 +116,7 @@ describe("authService", () => {
         nome: "A",
         senhaHash,
         createdAt: new Date(),
+        demo: false,
       });
 
       const result = await authService.login({
@@ -181,6 +186,7 @@ describe("authService", () => {
         nome: "A",
         senhaHash: "hash",
         createdAt: new Date(),
+        demo: false,
       });
 
       const result = await authService.refresh("token-valido");
