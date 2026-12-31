@@ -135,21 +135,23 @@ export function ClicksChart({ data }: ClicksChartProps) {
                   stroke={v === 0 ? "#D4D4D8" : "#E4E4E7"}
                   strokeWidth={1}
                 />
-                <text x={PAD_L - 8} y={yPos(v) + 3} textAnchor="end" fontSize={11} fill="#A1A1AA">
+                <text x={PAD_L - 8} y={yPos(v) + 3} textAnchor="end" className="text-[19px] md:text-[11px]" fill="#A1A1AA">
                   {Math.round(v)}
                 </text>
               </g>
             ))}
 
             {data.map((d, i) => {
-              if (n > 1 && i % Math.ceil(n / 7) !== 0 && i !== lastI) return null;
+              // Um rótulo a cada `step` dias, mais o último; pula o que encostaria nele.
+              const step = Math.ceil(n / 7);
+              if (i !== lastI && (i % step !== 0 || lastI - i < step)) return null;
               return (
                 <text
                   key={d.data}
                   x={xPos(i)}
                   y={H - 4}
                   textAnchor="middle"
-                  fontSize={11}
+                  className="text-[19px] md:text-[11px]"
                   fill="#A1A1AA"
                 >
                   {formatDay(d.data)}
